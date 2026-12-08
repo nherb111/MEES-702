@@ -1,6 +1,6 @@
 ---
 title: "hw_report1"
-format: qmd
+format: html
 ---
 
 # Baseline
@@ -17,7 +17,13 @@ x <- rnorm(200, mean = 78, sd = 14)
 # Profiling
 
 ```{r}
+set.seed(702)
 
+profvis({
+  funtimes::wavk_test(x ~ 1, B = 1000)  
+})  
+
+#I asked AI why I couldn't call wavk_test() like the oyster function, and it explained that  wavk_test() needs a formula, so I used x~1 to test whether the series x has a trend.
 ```
 
 # Optimization and equivalence
