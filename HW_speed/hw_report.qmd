@@ -1,0 +1,31 @@
+---
+title: "hw_report1"
+format: qmd
+---
+
+# Baseline
+
+```{r}
+library(profvis)
+library(bench)
+library(microbenchmark)
+
+set.seed(702)
+x <- rnorm(200, mean = 78, sd = 14)
+```
+
+# Profiling
+
+```{r}
+
+```
+
+# Optimization and equivalence
+
+```{r}
+
+```
+
+# Edge cases
+
+```{r}
