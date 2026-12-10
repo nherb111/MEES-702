@@ -29,7 +29,7 @@ profvis({
 # Optimization and equivalence
 
 ```{r}
-source("HW_speed/fast_function.R")
+source("C:/Users/natal/OneDrive/Desktop/702/MEES-702/HW_speed/fast_function.R") #had to switch to include the whole derectory because I got an unexpected error when I used "source".
 
 wavk_stat_slow <- function(x, B = 1000, Window = 10) {
   n <- length(x)
@@ -89,8 +89,28 @@ fast <- wavk_boot_fast(x, B = 1000, Window = 10)
 
 all.equal(orig, loop)
 all.equal(orig, fast)
+#loop and fast versions match the original results.
 ```
-
+My loop and fast versions matched the original function's results, so the fast version did not change the answer.
 # Edge cases
 
+```{r}
+boot_na <- boot
+boot_na[5, 1] <- NA
+
+# 1. Missing values
+tryCatch(wavk_stat_fast(boot_na, 10),
+         error = function(e) conditionMessage(e),
+         warning = function(w) conditionMessage(w))
+
+# 2.Short time series
+tryCatch(wavk_stat_fast(boot[1:8, ], 10),#selects only 8 rows to test that the function gives an error for when the window size is larger. 
+         error = function(e) conditionMessage(e),
+         warning = function(w) conditionMessage(w))
+
+# 3. Invalid input 
+tryCatch(wavk_stat_fast(matrix("NA_real_", 200, 5), 10),
+         error = function(e) conditionMessage(e),
+         warning = function(w) conditionMessage(w))
+```
 ```{r}
