@@ -29,7 +29,66 @@ profvis({
 # Optimization and equivalence
 
 ```{r}
+source("HW_speed/fast_function.R")
 
+wavk_stat_slow <- function(x, B = 1000, Window = 10) {
+  n <- length(x)
+
+  boot <- matrix(
+    rnorm(n * B),
+    nrow = n,
+    ncol = B
+  )
+
+  results <- apply(boot, 2, function(z) {
+    funtimes:::WAVK(z, Window)$Tns
+  })
+
+  return(results)
+}
+
+
+wavk_stat_loop <- function(x, B = 1000, Window = 10) {
+  n <- length(x)
+
+  boot <- matrix(
+    rnorm(n * B),
+    nrow = n,
+    ncol = B
+  )
+
+  results <- numeric(B)
+
+  for (i in seq_len(B)) {
+    results[i] <- funtimes:::WAVK(boot[, i], Window)$Tns
+  }
+
+  return(results)
+}
+
+wavk_boot_fast <- function(x, B = 1000, Window = 10) {
+  n <- length(x)
+
+  boot <- matrix(
+    rnorm(n * B),
+    nrow = n,
+    ncol = B
+  )
+
+  wavk_stat_fast(boot, Window = Window)
+}
+
+set.seed(702)
+orig <- wavk_stat_slow(x, B = 1000, Window = 10)
+
+set.seed(702)
+loop <- wavk_stat_loop(x, B = 1000, Window = 10)
+
+set.seed(702)
+fast <- wavk_boot_fast(x, B = 1000, Window = 10)
+
+all.equal(orig, loop)
+all.equal(orig, fast)
 ```
 
 # Edge cases
