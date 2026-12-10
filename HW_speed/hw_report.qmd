@@ -29,8 +29,7 @@ profvis({
 # Optimization and equivalence
 
 ```{r}
-source("C:/Users/natal/OneDrive/Desktop/702/MEES-702/HW_speed/fast_function.R") #had to switch to include the whole derectory because I got an unexpected error when I used "source".
-
+source("C:/Users/natal/OneDrive/Desktop/702/MEES-702/HW_speed/fast_function.R") #I had to switch to include the whole directory because I got an unexpected error when I used "source".
 wavk_stat_slow <- function(x, B = 1000, Window = 10) {
   n <- length(x)
 
@@ -91,7 +90,6 @@ all.equal(orig, loop)
 all.equal(orig, fast)
 #loop and fast versions match the original results.
 ```
-My loop and fast versions matched the original function's results, so the fast version did not change the answer.
 # Edge cases
 
 ```{r}
@@ -112,5 +110,32 @@ tryCatch(wavk_stat_fast(boot[1:8, ], 10),#selects only 8 rows to test that the f
 tryCatch(wavk_stat_fast(matrix("NA_real_", 200, 5), 10),
          error = function(e) conditionMessage(e),
          warning = function(w) conditionMessage(w))
+#In the help console, I looked up tryCatch() to familiarize myself with how it works, and then I asked AI to further explain how to apply it. AI explained how to use tryCatch() to catch errors and warnings and display their messages using conditionMessage()
 ```
 ```{r}
+source("C:/Users/natal/OneDrive/Desktop/702/MEES-702/HW_speed/fast_function.R") # I had to switch to include the whole directory again because if I just do HW_speed/fast_function.R I get an error.
+set.seed(702)
+boot <- matrix(rnorm(200 * 1000), nrow = 200, ncol = 1000)
+benchmark_results <- bench::mark(
+  original = apply(
+    boot, 2,
+    function(z) funtimes:::WAVK(z, 10)$Tns
+  ),
+
+  loop = wavk_stat_loop(boot, Window = 10),
+
+  fast = wavk_stat_fast(boot, Window = 10),
+
+  check = FALSE,
+  iterations = 15
+)
+
+benchmark_results[, c(
+  "expression",
+  "median",
+  "itr/sec",
+  "mem_alloc"
+)]
+
+#My final version was much faster than the other two versions. The original took 2.1 seconds, and the loop version took 2.13 seconds. My final version only took 78.06 milliseconds. However, it did use more memory (57.4 MB compared to 28 MB for the original).
+```
